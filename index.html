@@ -228,6 +228,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <span id="syncStatusBadge" class="hidden text-[11px] font-medium px-2.5 py-1.5 rounded-lg border bg-slate-50 text-slate-600 border-slate-200 items-center gap-1.5">
+                        <i class="fa-solid fa-cloud"></i>
+                        <span id="syncStatusText">Lokal</span>
+                    </span>
                     <button id="btnAddLink" onclick="openLinkEditor()" class="hidden text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5">
                         <i class="fa-solid fa-plus"></i> Tambah Link
                     </button>
@@ -383,6 +387,11 @@
     <script>
         // TEMPEL URL WEB APP GOOGLE APPS SCRIPT (berakhiran /exec) DI BAWAH INI:
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSdEE43VzCenk_BOrs2f7ik_KMeUt6snRmyPD3Hg0WVxnyLntWI6HC7N1dPoYeBOoKSw/exec";
+        const CACHE_BUST_GOOGLE_SCRIPT_URL = () => {
+            if (!GOOGLE_SCRIPT_URL) return "";
+            const sep = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+            return `${GOOGLE_SCRIPT_URL}${sep}_t=${Date.now()}`;
+        };
 
         // Konfigurasi Hak Akses & Daftar Link untuk Masing-masing Halaman
         const PAGES_CONFIG = {
@@ -454,36 +463,90 @@
         let pendingPageKey = null;
         let currentPageKey = null;
         let activeUser = null;
+        let cloudSyncState = { mode: 'local', message: 'Lokal' };
+
+        function setSyncStatus(mode, message) {
+            cloudSyncState = { mode, message };
+            const badge = document.getElementById('syncStatusBadge');
+            const text = document.getElementById('syncStatusText');
+            if (!badge || !text) return;
+
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+            badge.className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ';
+
+            if (mode === 'synced') {
+                badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            } else if (mode === 'saving') {
+                badge.className += 'bg-sky-50 text-sky-700 border-sky-200';
+            } else if (mode === 'error') {
+                badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
+            } else {
+                badge.className += 'bg-slate-50 text-slate-600 border-slate-200';
+            }
+            text.textContent = message;
+        }
 
         async function loadSavedLinks() {
-            Object.keys(PAGES_CONFIG).forEach(key => {
-                const saved = localStorage.getItem('portal_dosa_links_' + key);
-                if (saved) {
-                    try {
-                        PAGES_CONFIG[key].links = JSON.parse(saved);
-                    } catch (e) {
-                        console.error('Gagal membaca link tersimpan:', e);
-                    }
-                }
-            });
-
-            if (!GOOGLE_SCRIPT_URL) return;
+            if (!GOOGLE_SCRIPT_URL) {
+                setSyncStatus('local', 'Lokal (URL belum diisi)');
+                return;
+            }
+            setSyncStatus('saving', 'Memuat Sheets...');
             try {
-                const res = await fetch(GOOGLE_SCRIPT_URL);
+                const res = await fetch(CACHE_BUST_GOOGLE_SCRIPT_URL(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const json = await res.json();
                 if (json.status === 'ok' && json.data) {
-                    Object.keys(json.data).forEach(key => {
-                        if (PAGES_CONFIG[key] && json.data[key].length > 0) {
-                            PAGES_CONFIG[key].links = json.data[key];
-                            localStorage.setItem('portal_dosa_links_' + key, JSON.stringify(json.data[key]));
+                    let hasCloudRows = false;
+                    Object.keys(PAGES_CONFIG).forEach(key => {
+                        const cloudList = Array.isArray(json.data[key]) ? json.data[key] : [];
+                        if (cloudList.length > 0) {
+                            PAGES_CONFIG[key].links = cloudList;
+                            localStorage.setItem('portal_dosa_links_' + key, JSON.stringify(cloudList));
+                            hasCloudRows = true;
+                        } else {
+                            // Jika baris di Sheets dihapus/kosong, bersihkan cache lokal agar tidak nyangkut
+                            localStorage.removeItem('portal_dosa_links_' + key);
                         }
                     });
+                    setSyncStatus('synced', hasCloudRows ? 'Sheets Aktif' : 'Sheets Kosong (Default)');
                     if (currentPageKey && !document.getElementById('modulePage').classList.contains('hidden')) {
                         openModulePage(currentPageKey);
                     }
+                } else {
+                    setSyncStatus('error', 'Respons Sheets tidak valid');
                 }
             } catch (err) {
                 console.warn('Gagal sinkronisasi dari Google Sheets, memakai data lokal:', err);
+                const msg = err && err.message ? err.message : 'Gagal baca Sheets';
+                setSyncStatus('error', msg.slice(0, 36));
+            }
+        }
+        loadSavedLinks();
+
+        async function syncLinksToCloud(pageKey) {
+            localStorage.setItem('portal_dosa_links_' + pageKey, JSON.stringify(PAGES_CONFIG[pageKey].links));
+            if (!GOOGLE_SCRIPT_URL) {
+                setSyncStatus('local', 'Tersimpan lokal saja');
+                return;
+            }
+
+            setSyncStatus('saving', 'Menyimpan ke Sheets...');
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        pageKey: pageKey,
+                        links: PAGES_CONFIG[pageKey].links
+                    })
+                });
+                setSyncStatus('synced', 'Terkirim ke Sheets');
+            } catch (err) {
+                console.error('Gagal menyimpan ke Google Sheets:', err);
+                setSyncStatus('error', 'Gagal kirim ke Sheets');
             }
         }
         loadSavedLinks();
@@ -587,7 +650,7 @@
             currentPageKey = pageKey;
             const config = PAGES_CONFIG[pageKey];
             const isAdmin = activeUser === 'admin';
-
+            loadSavedLinks();
             document.getElementById('landingPage').classList.add('hidden');
             const modulePage = document.getElementById('modulePage');
             modulePage.classList.remove('hidden');
@@ -608,6 +671,7 @@
 
             document.getElementById('moduleTitle').textContent = config.title;
             document.getElementById('moduleDesc').textContent = config.description;
+            setSyncStatus(cloudSyncState.mode, cloudSyncState.message);
             const iconContainer = document.getElementById('moduleIconContainer');
             iconContainer.className = `w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ${config.colorClass}`;
             document.getElementById('moduleIcon').className = `fa-solid ${config.icon}`;

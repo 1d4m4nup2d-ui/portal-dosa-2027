@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal DOSA 2027 - Distribution Operations System Archive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Gradasi langit biru elektrik ke putih di bagian bawah sesuai gambar referensi */
+            background-color: #ffffff;
+            background-image: linear-gradient(180deg, #1b0a78 0%, #0046ad 28%, #0098e5 56%, #b8e6fa 78%, #ffffff 94%);
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+        /* Siluet menara transmisi SUTET di latar belakang */
+        .tower-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .tower-bg svg {
+            width: 100%;
+            max-width: 900px;
+            height: 100vh;
+            opacity: 0.42;
+        }
+        /* Animasi transisi halus */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Latar Belakang Siluet Menara Transmisi (SVG) -->
+    <div class="tower-bg" aria-hidden="true">
+        <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Masking agar menara memudar ke putih di bagian bawah seperti gambar referensi -->
+                <linearGradient id="towerFade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0a0a2e" stop-opacity="0.9"/>
+                    <stop offset="55%" stop-color="#0f172a" stop-opacity="0.65"/>
+                    <stop offset="85%" stop-color="#ffffff" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <g stroke="url(#towerFade)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Rangka Utama Kaki Menara -->
+                <path d="M360,80 L120,880 M440,80 L680,880" stroke-width="10"/>
+                <path d="M385,80 L230,880 M415,80 L570,880" stroke-width="5"/>
+                <!-- Palang Horizontal & Silang -->
+                <path d="M360,80 L440,80 M335,170 L465,170 M300,280 L500,280 M255,410 L545,410 M210,550 L590,550 M160,700 L640,700"/>
+                <!-- Silang X -->
+                <path d="M360,80 L465,170 M440,80 L335,170"/>
+                <path d="M335,170 L500,280 M465,170 L300,280"/>
+                <path d="M300,280 L545,410 M500,280 L255,410"/>
+                <path d="M255,410 L590,550 M545,410 L210,550"/>
+                <path d="M210,550 L640,700 M590,550 L160,700"/>
+                <!-- Lengan Isolator Kiri & Kanan Atas -->
+                <path d="M335,170 L120,210 L295,280 M465,170 L680,210 L505,280" stroke-width="6"/>
+                <!-- Lengan Isolator Kiri & Kanan Tengah -->
+                <path d="M295,295 L80,350 L255,410 M505,295 L720,350 L545,410" stroke-width="6"/>
+                <!-- Isolator Gantung & Kabel -->
+                <g stroke-width="3">
+                    <path d="M120,210 L90,260 M680,210 L710,260"/>
+                    <path d="M80,350 L50,410 M720,350 L750,410"/>
+                </g>
+                <g stroke-width="1.8" opacity="0.75">
+                    <path d="M0,160 Q50,215 90,260 Q400,295 710,260 Q750,215 800,160"/>
+                    <path d="M0,290 Q25,355 50,410 Q400,450 750,410 Q775,355 800,290"/>
+                    <path d="M0,40 L360,80 L440,80 L800,40"/>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="bg-[#004680] border-b-4 border-[#FFF200] text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo / Brand -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showLandingPage()">
+                    <div class="bg-[#FFF200] p-2 rounded-lg text-[#004680] shadow-sm">
+                        <i class="fa-solid fa-bolt text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight leading-none block">Portal DOSA 2027</span>
+                        <span class="text-[10px] text-sky-200 font-medium tracking-wider uppercase hidden sm:block">Distribution Operations System Archive</span>
+                    </div>
+                </div>
+
+                <!-- Right Nav Controls -->
+                <div class="flex items-center gap-3">
+                    <div id="userStatusBadge" class="hidden items-center gap-2 bg-[#003563] border border-sky-400/30 px-3 py-1.5 rounded-full text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="currentUserDisplay" class="font-medium text-sky-100"></span>
+                    </div>
+                    <button id="btnBackHome" onclick="showLandingPage()" class="hidden text-xs bg-[#003563] hover:bg-[#00284d] text-sky-100 px-3 py-2 rounded-lg transition flex items-center gap-2 border border-sky-400/30">
+                        <i class="fa-solid fa-house"></i>
+                        <span class="hidden sm:inline">Beranda</span>
+                    </button>
+                    <button id="btnLogout" onclick="logout()" class="hidden text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-lg transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= LANDING PAGE ================= -->
+        <section id="landingPage" class="fade-in">
+            <!-- Hero Section -->
+            <div class="text-center max-w-3xl mx-auto mb-10 mt-4">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white drop-shadow-md tracking-tight mb-3">
+                    Distribution Operations System Archive
+                </h1>
+                <p class="text-sky-100 drop-shadow text-sm sm:text-base font-medium">
+                    One Portal, Integrated Operations. Pusat akses terpadu untuk rekapitulasi data, laporan, dan referensi Operasi Sistem Distribusi.
+                </p>
+            </div>
+
+            <!-- 3 Cards Menu -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                
+                <!-- Card 1: Rekap Gangguan -->
+                <div onclick="requestAccess('rekap')" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-blue-400 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl mb-4 shadow-md group-hover:bg-blue-700 transition">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition">Rekap Gangguan</h2>
+                        <p class="text-slate-500 text-sm mb-4">
+                            Arsip data gangguan penyulang, laporan bulanan, dan evaluasi kinerja keandalan jaringan.
+                        </p>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
+                        <span class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock text-amber-500"></i> 3 Level Akses
+                        </span>
+                        <span class="text-sm font-semibold text-blue-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                            Buka <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: e-LogSheet -->
+                <div onclick="requestAccess('logsheet')" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-emerald-400 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl mb-4 shadow-md group-hover:bg-emerald-700 transition">
+                            <i class="fa-solid fa-clipboard-list"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-emerald-700 transition">e-LogSheet</h2>
+                        <p class="text-slate-500 text-sm mb-4">
+                            Pencatatan operasional harian dispatcher dan manuver jaringan.
+                        </p>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
+                        <span class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-lock text-emerald-500"></i> 2 Level Akses
+                        </span>
+                        <span class="text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                            Buka <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Script -->
+                <div onclick="requestAccess('script')" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-violet-400 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-violet-50 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-xl bg-violet-600 text-white flex items-center justify-center text-xl mb-4 shadow-md group-hover:bg-violet-700 transition">
+                            <i class="fa-solid fa-code"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-violet-700 transition">Script & Otomasi</h2>
+                        <p class="text-slate-500 text-sm mb-4">
+                            Repositori Google Apps Script dan alat bantu pengolahan data internal.
+                        </p>
+                    </div>
+                    <div class="relative z-10 flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
+                        <span class="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-violet-500"></i> Khusus Admin
+                        </span>
+                        <span class="text-sm font-semibold text-violet-600 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                            Buka <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Info Footer Box -->
+            <div class="max-w-5xl mx-auto mt-10 bg-white/80 backdrop-blur-sm border border-sky-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-[#00AEEF] text-sm"></i>
+                    <span>Sesi akses akan otomatis terkunci ketika Anda menekan tombol <strong>Keluar</strong> atau menutup browser.</span>
+                </div>
+                <span class="font-semibold text-[#004680]">&copy; 2027 UP2D - Portal DOSA 2027</span>
+            </div>
+        </section>
+
+
+        <!-- ================= DYNAMIC MODULE PAGE ================= -->
+        <section id="modulePage" class="hidden fade-in">
+            <!-- Header Halaman Modul -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="moduleIconContainer" class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0">
+                        <i id="moduleIcon" class="fa-solid"></i>
+                    </div>
+                    <div>
+                        <h2 id="moduleTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Judul Modul</h2>
+                        <p id="moduleDesc" class="text-xs sm:text-sm text-slate-500">Deskripsi modul...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="btnAddLink" onclick="openLinkEditor()" class="hidden text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Tambah Link
+                    </button>
+                    <button id="btnResetLinks" onclick="resetCurrentPageLinks()" class="hidden text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-lg transition flex items-center gap-1.5" title="Kembalikan link ke bawaan">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                    <button onclick="showLandingPage()" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Ganti Halaman
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Link 4 Kolom per Baris -->
+            <div id="linksGridContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <!-- Link cards akan di-render di sini oleh JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#003563] border-t border-sky-900 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-sky-200/80">
+            Distribution Operations System Archive (Portal DOSA 2027) &bull; Sistem Arsip Terintegrasi
+        </div>
+    </footer>
+
+
+    <!-- ================= LOGIN MODAL ================= -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in border border-slate-100">
+            <!-- Modal Header -->
+            <div id="modalHeader" class="p-5 text-white flex items-center justify-between bg-slate-900">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-lg">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Autentikasi Akses</h3>
+                        <p id="modalTargetName" class="text-xs text-white/80">Halaman</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="text-white/70 hover:text-white transition p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <!-- Error Alert Box -->
+                <div id="loginError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2.5 rounded-lg text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                    <span id="loginErrorMsg">Username atau password salah!</span>
+                </div>
+
+                <div>
+                    <label for="usernameInput" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="usernameInput" required autocomplete="off"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            placeholder="Masukkan username">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="passwordInput" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input type="password" id="passwordInput" required
+                            class="w-full pl-9 pr-10 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                            placeholder="Masukkan password">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600">
+                            <i id="eyeIcon" class="fa-solid fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="w-1/3 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btnSubmitLogin" class="w-2/3 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                        <span>Masuk</span>
+                        <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL TAMBAH / EDIT LINK (KHUSUS ADMIN) ================= -->
+    <div id="linkEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in border border-slate-100">
+            <div class="p-4 bg-[#004680] text-white flex items-center justify-between border-b-2 border-[#FFF200]">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-link text-[#FFF200]"></i>
+                    <h3 id="linkEditorTitle" class="font-bold text-sm">Tambah Link Baru</h3>
+                </div>
+                <button onclick="closeLinkEditor()" class="text-white/70 hover:text-white transition p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="linkEditorForm" onsubmit="saveLink(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="editLinkIndex" value="-1">
+                <div>
+                    <label for="linkTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">Judul Link</label>
+                    <input type="text" id="linkTitleInput" required placeholder="Contoh: Rekap Gangguan 2027"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="linkDescInput" class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat</label>
+                    <input type="text" id="linkDescInput" required placeholder="Contoh: Data utama penyulang"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="linkUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">URL / Alamat Link</label>
+                    <input type="url" id="linkUrlInput" required placeholder="https://docs.google.com/..."
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="linkBadgeInput" class="block text-xs font-semibold text-slate-700 mb-1">Label Kecil (Badge)</label>
+                        <input type="text" id="linkBadgeInput" required placeholder="Sheet / Drive / Form"
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="linkIconInput" class="block text-xs font-semibold text-slate-700 mb-1">Ikon</label>
+                        <select id="linkIconInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option value="fa-link">Link Umum</option>
+                            <option value="fa-file-excel">Excel / Sheet</option>
+                            <option value="fa-folder-open">Folder / Drive</option>
+                            <option value="fa-chart-line">Dashboard / Grafik</option>
+                            <option value="fa-pen-to-square">Formulir</option>
+                            <option value="fa-bolt">Petir / Gangguan</option>
+                            <option value="fa-file-pdf">PDF / Laporan</option>
+                            <option value="fa-code">Script / Kode</option>
+                            <option value="fa-map-location-dot">Peta / GIS</option>
+                            <option value="fa-calendar-check">Jadwal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeLinkEditor()" class="w-1/3 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="w-2/3 py-2 px-3 bg-[#004680] hover:bg-[#003563] text-white text-sm font-semibold rounded-lg shadow-sm transition">
+                        Simpan Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // Konfigurasi Hak Akses & Daftar Link untuk Masing-masing Halaman
+        const PAGES_CONFIG = {
+            rekap: {
+                title: "Rekap Gangguan",
+                description: "Kumpulan tautan dashboard, spreadsheet, dan arsip laporan gangguan distribusi.",
+                icon: "fa-triangle-exclamation",
+                colorClass: "bg-blue-600",
+                hoverBorder: "hover:border-blue-400",
+                users: [
+                    { user: "tamu", pass: "tamu@up2d" },
+                    { user: "dispa", pass: "opdist@up2d" },
+                    { user: "admin", pass: "dataidaman" }
+                ],
+                links: [
+                    { title: "Rekap Gangguan 2027", desc: "Data utama penyulang", url: "https://docs.google.com", icon: "fa-file-excel", badge: "Sheet" },
+                    { title: "Dashboard SAIDI SAIFI", desc: "Monitoring keandalan", url: "https://lookerstudio.google.com", icon: "fa-chart-line", badge: "BI" },
+                    { title: "Gangguan Temporer", desc: "Log trip auto-reclose", url: "https://docs.google.com", icon: "fa-bolt", badge: "Data" },
+                    { title: "Gangguan Permanen", desc: "Investigasi & recovery", url: "https://docs.google.com", icon: "fa-screwdriver-wrench", badge: "Data" },
+                    { title: "Arsip Laporan Bulanan", desc: "PDF evaluasi bulanan", url: "https://drive.google.com", icon: "fa-folder-open", badge: "Drive" },
+                    { title: "Evaluasi Penyulang Kritis", desc: "Top 10 penyulang", url: "https://docs.google.com", icon: "fa-triangle-exclamation", badge: "Sheet" },
+                    { title: "Form Input Gangguan", desc: "Formulir cepat petugas", url: "https://forms.google.com", icon: "fa-pen-to-square", badge: "Form" },
+                    { title: "Peta Titik Gangguan", desc: "GIS lokasi gangguan", url: "https://maps.google.com", icon: "fa-map-location-dot", badge: "GIS" }
+                ]
+            },
+            logsheet: {
+                title: "e-LogSheet",
+                description: "Sistem pencatatan operasional harian dispatcher dan pemantauan gardu induk.",
+                icon: "fa-clipboard-list",
+                colorClass: "bg-emerald-600",
+                hoverBorder: "hover:border-emerald-400",
+                users: [
+                    { user: "dispa", pass: "opdist@up2d" },
+                    { user: "admin", pass: "dataidaman" }
+                ],
+                links: [
+                    { title: "Logsheet Shift Pagi", desc: "Operasional 07.00-15.00", url: "https://docs.google.com", icon: "fa-sun", badge: "Shift 1" },
+                    { title: "Logsheet Shift Sore", desc: "Operasional 15.00-23.00", url: "https://docs.google.com", icon: "fa-cloud-sun", badge: "Shift 2" },
+                    { title: "Logsheet Shift Malam", desc: "Operasional 23.00-07.00", url: "https://docs.google.com", icon: "fa-moon", badge: "Shift 3" },
+                    { title: "Beban Trafo GI", desc: "Monitoring beban puncak", url: "https://docs.google.com", icon: "fa-gauge-high", badge: "Beban" },
+                    { title: "Rekap Manuver", desc: "Catatan switching jaringan", url: "https://docs.google.com", icon: "fa-right-left", badge: "SOP" },
+                    { title: "Pemeliharaan Terencana", desc: "Jadwal padam terencana", url: "https://docs.google.com", icon: "fa-calendar-check", badge: "Jadwal" },
+                    { title: "Daftar Kontak Unit", desc: "Telpon ULP & Dispatcher", url: "https://docs.google.com", icon: "fa-address-book", badge: "Kontak" },
+                    { title: "Checklist Peralatan", desc: "Status RTU & SCADA", url: "https://forms.google.com", icon: "fa-list-check", badge: "SCADA" }
+                ]
+            },
+            script: {
+                title: "Script & Otomasi",
+                description: "Repositori kode sumber, otomatisasi laporan, dan alat bantu administrator.",
+                icon: "fa-code",
+                colorClass: "bg-violet-600",
+                hoverBorder: "hover:border-violet-400",
+                users: [
+                    { user: "admin", pass: "dataidaman" }
+                ],
+                links: [
+                    { title: "Bot Telegram Gangguan", desc: "Apps Script notifikasi", url: "https://script.google.com", icon: "fa-paper-plane", badge: "GAS" },
+                    { title: "Auto-Rekap Bulanan", desc: "Script agregasi data", url: "https://script.google.com", icon: "fa-gears", badge: "GAS" },
+                    { title: "Macro Excel Format", desc: "VBA pembersih data SCADA", url: "https://drive.google.com", icon: "fa-file-code", badge: "VBA" },
+                    { title: "Python Parser CSV", desc: "Ekstrak log harian", url: "https://github.com", icon: "fa-brands fa-python", badge: "Py" },
+                    { title: "Webhook WA Gateway", desc: "Integrasi pesan otomatis", url: "https://script.google.com", icon: "fa-comment-dots", badge: "API" },
+                    { title: "Backup Database", desc: "Cron job mingguan", url: "https://drive.google.com", icon: "fa-database", badge: "Backup" },
+                    { title: "Template PDF Report", desc: "HTML to PDF Generator", url: "https://script.google.com", icon: "fa-file-pdf", badge: "GAS" },
+                    { title: "Dokumentasi API", desc: "Panduan teknis internal", url: "https://docs.google.com", icon: "fa-book", badge: "Docs" }
+                ]
+            }
+        };
+
+        // State Aplikasi
+        let pendingPageKey = null;
+        let currentPageKey = null;
+        let activeUser = null; // Menyimpan username yang sedang login
+
+        // Memuat data link (ambil dari localStorage jika admin pernah mengubahnya)
+        function loadSavedLinks() {
+            Object.keys(PAGES_CONFIG).forEach(key => {
+                const saved = localStorage.getItem('portal_dosa_links_' + key);
+                if (saved) {
+                    try {
+                        PAGES_CONFIG[key].links = JSON.parse(saved);
+                    } catch (e) {
+                        console.error('Gagal membaca link tersimpan:', e);
+                    }
+                }
+            });
+        }
+        loadSavedLinks();
+
+        // Meminta akses ke halaman tertentu
+        function requestAccess(pageKey) {
+            pendingPageKey = pageKey;
+            const config = PAGES_CONFIG[pageKey];
+
+            // Jika user sudah login dan memiliki hak akses ke halaman tersebut, langsung buka
+            if (activeUser && isUserAuthorized(activeUser, pageKey)) {
+                openModulePage(pageKey);
+                return;
+            }
+
+            // Jika belum login atau tidak berhak, tampilkan modal login
+            document.getElementById('modalTargetName').textContent = "Akses Halaman: " + config.title;
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            
+            // Ubah warna header modal sesuai tema halaman
+            const modalHeader = document.getElementById('modalHeader');
+            modalHeader.className = `p-5 text-white flex items-center justify-between ${config.colorClass}`;
+
+            const loginModal = document.getElementById('loginModal');
+            loginModal.classList.remove('hidden');
+            loginModal.classList.add('flex');
+            
+            setTimeout(() => {
+                document.getElementById('usernameInput').focus();
+            }, 100);
+        }
+
+        // Menutup modal login
+        function closeLoginModal() {
+            const loginModal = document.getElementById('loginModal');
+            loginModal.classList.add('hidden');
+            loginModal.classList.remove('flex');
+            pendingPageKey = null;
+        }
+
+        // Toggle tampilkan/sembunyikan password
+        function togglePasswordVisibility() {
+            const pwdInput = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Cek apakah username sudah terdaftar di halaman tertentu
+        function isUserAuthorized(username, pageKey) {
+            return PAGES_CONFIG[pageKey].users.some(u => u.user === username);
+        }
+
+        // Proses form login
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('usernameInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            const errorBox = document.getElementById('loginError');
+            const errorMsg = document.getElementById('loginErrorMsg');
+
+            if (!pendingPageKey) return;
+
+            const allowedUsers = PAGES_CONFIG[pendingPageKey].users;
+            const matchedUser = allowedUsers.find(u => u.user === username && u.pass === password);
+
+            if (matchedUser) {
+                activeUser = matchedUser.user;
+                updateNavbarStatus();
+                const targetPage = pendingPageKey;
+                closeLoginModal();
+                openModulePage(targetPage);
+            } else {
+                errorMsg.textContent = "Username atau password tidak sesuai untuk halaman ini!";
+                errorBox.classList.remove('hidden');
+                // Efek getar ringan pada form
+                const form = document.getElementById('loginForm');
+                form.classList.add('animate-pulse');
+                setTimeout(() => form.classList.remove('animate-pulse'), 300);
+            }
+        }
+
+        // Membuka halaman modul dan merender grid link 4 kolom
+        function openModulePage(pageKey) {
+            currentPageKey = pageKey;
+            const config = PAGES_CONFIG[pageKey];
+            const isAdmin = activeUser === 'admin';
+
+            // Sembunyikan landing page, tampilkan module page
+            document.getElementById('landingPage').classList.add('hidden');
+            const modulePage = document.getElementById('modulePage');
+            modulePage.classList.remove('hidden');
+
+            // Tampilkan tombol kelola link khusus untuk admin
+            const btnAdd = document.getElementById('btnAddLink');
+            const btnReset = document.getElementById('btnResetLinks');
+            if (isAdmin) {
+                btnAdd.classList.remove('hidden');
+                btnAdd.classList.add('flex');
+                btnReset.classList.remove('hidden');
+                btnReset.classList.add('flex');
+            } else {
+                btnAdd.classList.add('hidden');
+                btnAdd.classList.remove('flex');
+                btnReset.classList.add('hidden');
+                btnReset.classList.remove('flex');
+            }
+
+            // Update Header Modul
+            document.getElementById('moduleTitle').textContent = config.title;
+            document.getElementById('moduleDesc').textContent = config.description;
+            const iconContainer = document.getElementById('moduleIconContainer');
+            iconContainer.className = `w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ${config.colorClass}`;
+            document.getElementById('moduleIcon').className = `fa-solid ${config.icon}`;
+
+            // Render Grid Link (4 Kolom per baris pada desktop)
+            const gridContainer = document.getElementById('linksGridContainer');
+            gridContainer.innerHTML = '';
+
+            config.links.forEach((link, idx) => {
+                const iconClass = link.icon.includes('fa-brands') ? link.icon : `fa-solid ${link.icon}`;
+                const adminControls = isAdmin ? `
+                    <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                        <button type="button" onclick="openLinkEditor(${idx})" class="w-6 h-6 rounded bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center text-[10px] shadow-sm" title="Edit link">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button type="button" onclick="deleteLink(${idx})" class="w-6 h-6 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center justify-center text-[10px] shadow-sm" title="Hapus link">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                ` : '';
+
+                const cardHtml = `
+                    <div class="group relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm hover:shadow-md ${config.hoverBorder} transition-all duration-200">
+                        ${adminControls}
+                        <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center text-xs transition-colors shrink-0 mt-0.5">
+                                <i class="${iconClass}"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1 mb-0.5">
+                                    <h4 class="text-xs font-bold text-slate-800 group-hover:text-blue-700 truncate">${link.title}</h4>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-300 group-hover:text-slate-500 shrink-0 ${isAdmin ? 'group-hover:opacity-0' : ''}"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-500 truncate mb-1.5">${link.desc}</p>
+                                <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                    ${link.badge}
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                `;
+                gridContainer.innerHTML += cardHtml;
+            });
+
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Buka modal tambah/edit link (khusus admin)
+        function openLinkEditor(index = -1) {
+            if (activeUser !== 'admin' || !currentPageKey) return;
+            const modal = document.getElementById('linkEditorModal');
+            document.getElementById('editLinkIndex').value = index;
+
+            if (index >= 0) {
+                const item = PAGES_CONFIG[currentPageKey].links[index];
+                document.getElementById('linkEditorTitle').textContent = 'Edit Link';
+                document.getElementById('linkTitleInput').value = item.title;
+                document.getElementById('linkDescInput').value = item.desc;
+                document.getElementById('linkUrlInput').value = item.url;
+                document.getElementById('linkBadgeInput').value = item.badge;
+                document.getElementById('linkIconInput').value = item.icon;
+            } else {
+                document.getElementById('linkEditorTitle').textContent = 'Tambah Link Baru';
+                document.getElementById('linkEditorForm').reset();
+                document.getElementById('linkIconInput').value = 'fa-link';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLinkEditor() {
+            const modal = document.getElementById('linkEditorModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveLink(event) {
+            event.preventDefault();
+            if (activeUser !== 'admin' || !currentPageKey) return;
+
+            const idx = parseInt(document.getElementById('editLinkIndex').value, 10);
+            const newLink = {
+                title: document.getElementById('linkTitleInput').value.trim(),
+                desc: document.getElementById('linkDescInput').value.trim(),
+                url: document.getElementById('linkUrlInput').value.trim(),
+                badge: document.getElementById('linkBadgeInput').value.trim(),
+                icon: document.getElementById('linkIconInput').value
+            };
+
+            if (idx >= 0) {
+                PAGES_CONFIG[currentPageKey].links[idx] = newLink;
+            } else {
+                PAGES_CONFIG[currentPageKey].links.push(newLink);
+            }
+
+            localStorage.setItem('portal_dosa_links_' + currentPageKey, JSON.stringify(PAGES_CONFIG[currentPageKey].links));
+            closeLinkEditor();
+            openModulePage(currentPageKey);
+        }
+
+        function deleteLink(index) {
+            if (activeUser !== 'admin' || !currentPageKey) return;
+            PAGES_CONFIG[currentPageKey].links.splice(index, 1);
+            localStorage.setItem('portal_dosa_links_' + currentPageKey, JSON.stringify(PAGES_CONFIG[currentPageKey].links));
+            openModulePage(currentPageKey);
+        }
+
+        function resetCurrentPageLinks() {
+            if (activeUser !== 'admin' || !currentPageKey) return;
+            localStorage.removeItem('portal_dosa_links_' + currentPageKey);
+            location.reload();
+        }
+
+        // Kembali ke Landing Page
+        function showLandingPage() {
+            document.getElementById('modulePage').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
+            updateNavbarStatus();
+        }
+
+        // Update tampilan status user di Navbar
+        function updateNavbarStatus() {
+            const badge = document.getElementById('userStatusBadge');
+            const userDisplay = document.getElementById('currentUserDisplay');
+            const btnBack = document.getElementById('btnBackHome');
+            const btnLogout = document.getElementById('btnLogout');
+            const isModuleVisible = !document.getElementById('modulePage').classList.contains('hidden');
+
+            if (activeUser) {
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                userDisplay.textContent = activeUser;
+                btnLogout.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+                btnLogout.classList.add('hidden');
+            }
+
+            if (isModuleVisible) {
+                btnBack.classList.remove('hidden');
+            } else {
+                btnBack.classList.add('hidden');
+            }
+        }
+
+        // Logout user
+        function logout() {
+            activeUser = null;
+            showLandingPage();
+            updateNavbarStatus();
+        }
+    </script>
+</body>
+</html>

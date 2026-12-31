@@ -13,13 +13,11 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            /* Gradasi langit biru elektrik ke putih di bagian bawah sesuai gambar referensi */
             background-color: #ffffff;
             background-image: linear-gradient(180deg, #1b0a78 0%, #0046ad 28%, #0098e5 56%, #b8e6fa 78%, #ffffff 94%);
             background-attachment: fixed;
             background-repeat: no-repeat;
         }
-        /* Siluet menara transmisi SUTET di latar belakang */
         .tower-bg {
             position: fixed;
             inset: 0;
@@ -36,7 +34,6 @@
             height: 100vh;
             opacity: 0.42;
         }
-        /* Animasi transisi halus */
         .fade-in {
             animation: fadeIn 0.3s ease-in-out;
         }
@@ -44,7 +41,6 @@
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -66,7 +62,6 @@
     <div class="tower-bg" aria-hidden="true">
         <svg viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
             <defs>
-                <!-- Masking agar menara memudar ke putih di bagian bawah seperti gambar referensi -->
                 <linearGradient id="towerFade" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#0a0a2e" stop-opacity="0.9"/>
                     <stop offset="55%" stop-color="#0f172a" stop-opacity="0.65"/>
@@ -75,22 +70,16 @@
                 </linearGradient>
             </defs>
             <g stroke="url(#towerFade)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Rangka Utama Kaki Menara -->
                 <path d="M360,80 L120,880 M440,80 L680,880" stroke-width="10"/>
                 <path d="M385,80 L230,880 M415,80 L570,880" stroke-width="5"/>
-                <!-- Palang Horizontal & Silang -->
                 <path d="M360,80 L440,80 M335,170 L465,170 M300,280 L500,280 M255,410 L545,410 M210,550 L590,550 M160,700 L640,700"/>
-                <!-- Silang X -->
                 <path d="M360,80 L465,170 M440,80 L335,170"/>
                 <path d="M335,170 L500,280 M465,170 L300,280"/>
                 <path d="M300,280 L545,410 M500,280 L255,410"/>
                 <path d="M255,410 L590,550 M545,410 L210,550"/>
                 <path d="M210,550 L640,700 M590,550 L160,700"/>
-                <!-- Lengan Isolator Kiri & Kanan Atas -->
                 <path d="M335,170 L120,210 L295,280 M465,170 L680,210 L505,280" stroke-width="6"/>
-                <!-- Lengan Isolator Kiri & Kanan Tengah -->
                 <path d="M295,295 L80,350 L255,410 M505,295 L720,350 L545,410" stroke-width="6"/>
-                <!-- Isolator Gantung & Kabel -->
                 <g stroke-width="3">
                     <path d="M120,210 L90,260 M680,210 L710,260"/>
                     <path d="M80,350 L50,410 M720,350 L750,410"/>
@@ -108,7 +97,6 @@
     <nav class="bg-[#004680] border-b-4 border-[#FFF200] text-white shadow-md sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <!-- Logo / Brand -->
                 <div class="flex items-center gap-3 cursor-pointer" onclick="showLandingPage()">
                     <div class="bg-[#FFF200] p-2 rounded-lg text-[#004680] shadow-sm">
                         <i class="fa-solid fa-bolt text-lg"></i>
@@ -118,8 +106,6 @@
                         <span class="text-[10px] text-sky-200 font-medium tracking-wider uppercase hidden sm:block">Distribution Operations System Archive</span>
                     </div>
                 </div>
-
-                <!-- Right Nav Controls -->
                 <div class="flex items-center gap-3">
                     <div id="userStatusBadge" class="hidden items-center gap-2 bg-[#003563] border border-sky-400/30 px-3 py-1.5 rounded-full text-xs">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -143,7 +129,6 @@
 
         <!-- ================= LANDING PAGE ================= -->
         <section id="landingPage" class="fade-in">
-            <!-- Hero Section -->
             <div class="text-center max-w-3xl mx-auto mb-10 mt-4">
                 <h1 class="text-3xl sm:text-4xl font-extrabold text-white drop-shadow-md tracking-tight mb-3">
                     Distribution Operations System Archive
@@ -153,9 +138,7 @@
                 </p>
             </div>
 
-            <!-- 3 Cards Menu -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-                
                 <!-- Card 1: Rekap Gangguan -->
                 <div onclick="requestAccess('rekap')" class="group bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-blue-400 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
@@ -221,10 +204,8 @@
                         </span>
                     </div>
                 </div>
-
             </div>
 
-            <!-- Info Footer Box -->
             <div class="max-w-5xl mx-auto mt-10 bg-white/80 backdrop-blur-sm border border-sky-200 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 shadow-sm">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-circle-info text-[#00AEEF] text-sm"></i>
@@ -234,10 +215,8 @@
             </div>
         </section>
 
-
         <!-- ================= DYNAMIC MODULE PAGE ================= -->
         <section id="modulePage" class="hidden fade-in">
-            <!-- Header Halaman Modul -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
                     <div id="moduleIconContainer" class="w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0">
@@ -261,10 +240,7 @@
                 </div>
             </div>
 
-            <!-- Grid Link 4 Kolom per Baris -->
-            <div id="linksGridContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <!-- Link cards akan di-render di sini oleh JavaScript -->
-            </div>
+            <div id="linksGridContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         </section>
 
     </main>
@@ -276,11 +252,9 @@
         </div>
     </footer>
 
-
     <!-- ================= LOGIN MODAL ================= -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in border border-slate-100">
-            <!-- Modal Header -->
             <div id="modalHeader" class="p-5 text-white flex items-center justify-between bg-slate-900">
                 <div class="flex items-center gap-3">
                     <div class="bg-white/20 p-2 rounded-lg">
@@ -296,9 +270,7 @@
                 </button>
             </div>
 
-            <!-- Modal Form -->
             <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
-                <!-- Error Alert Box -->
                 <div id="loginError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2.5 rounded-lg text-xs flex items-center gap-2">
                     <i class="fa-solid fa-circle-exclamation shrink-0"></i>
                     <span id="loginErrorMsg">Username atau password salah!</span>
@@ -407,9 +379,11 @@
         </div>
     </div>
 
-
     <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
+        // TEMPEL URL WEB APP GOOGLE APPS SCRIPT (berakhiran /exec) DI BAWAH INI:
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxSdEE43VzCenk_BOrs2f7ik_KMeUt6snRmyPD3Hg0WVxnyLntWI6HC7N1dPoYeBOoKSw/exec";
+
         // Konfigurasi Hak Akses & Daftar Link untuk Masing-masing Halaman
         const PAGES_CONFIG = {
             rekap: {
@@ -477,13 +451,11 @@
             }
         };
 
-        // State Aplikasi
         let pendingPageKey = null;
         let currentPageKey = null;
-        let activeUser = null; // Menyimpan username yang sedang login
+        let activeUser = null;
 
-        // Memuat data link (ambil dari localStorage jika admin pernah mengubahnya)
-        function loadSavedLinks() {
+        async function loadSavedLinks() {
             Object.keys(PAGES_CONFIG).forEach(key => {
                 const saved = localStorage.getItem('portal_dosa_links_' + key);
                 if (saved) {
@@ -494,27 +466,61 @@
                     }
                 }
             });
+
+            if (!GOOGLE_SCRIPT_URL) return;
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL);
+                const json = await res.json();
+                if (json.status === 'ok' && json.data) {
+                    Object.keys(json.data).forEach(key => {
+                        if (PAGES_CONFIG[key] && json.data[key].length > 0) {
+                            PAGES_CONFIG[key].links = json.data[key];
+                            localStorage.setItem('portal_dosa_links_' + key, JSON.stringify(json.data[key]));
+                        }
+                    });
+                    if (currentPageKey && !document.getElementById('modulePage').classList.contains('hidden')) {
+                        openModulePage(currentPageKey);
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal sinkronisasi dari Google Sheets, memakai data lokal:', err);
+            }
         }
         loadSavedLinks();
 
-        // Meminta akses ke halaman tertentu
+        async function syncLinksToCloud(pageKey) {
+            localStorage.setItem('portal_dosa_links_' + pageKey, JSON.stringify(PAGES_CONFIG[pageKey].links));
+            if (!GOOGLE_SCRIPT_URL) return;
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        pageKey: pageKey,
+                        links: PAGES_CONFIG[pageKey].links
+                    })
+                });
+            } catch (err) {
+                console.error('Gagal menyimpan ke Google Sheets:', err);
+            }
+        }
+
         function requestAccess(pageKey) {
             pendingPageKey = pageKey;
             const config = PAGES_CONFIG[pageKey];
 
-            // Jika user sudah login dan memiliki hak akses ke halaman tersebut, langsung buka
             if (activeUser && isUserAuthorized(activeUser, pageKey)) {
                 openModulePage(pageKey);
                 return;
             }
 
-            // Jika belum login atau tidak berhak, tampilkan modal login
             document.getElementById('modalTargetName').textContent = "Akses Halaman: " + config.title;
             document.getElementById('loginError').classList.add('hidden');
             document.getElementById('usernameInput').value = '';
             document.getElementById('passwordInput').value = '';
             
-            // Ubah warna header modal sesuai tema halaman
             const modalHeader = document.getElementById('modalHeader');
             modalHeader.className = `p-5 text-white flex items-center justify-between ${config.colorClass}`;
 
@@ -527,7 +533,6 @@
             }, 100);
         }
 
-        // Menutup modal login
         function closeLoginModal() {
             const loginModal = document.getElementById('loginModal');
             loginModal.classList.add('hidden');
@@ -535,7 +540,6 @@
             pendingPageKey = null;
         }
 
-        // Toggle tampilkan/sembunyikan password
         function togglePasswordVisibility() {
             const pwdInput = document.getElementById('passwordInput');
             const eyeIcon = document.getElementById('eyeIcon');
@@ -548,12 +552,10 @@
             }
         }
 
-        // Cek apakah username sudah terdaftar di halaman tertentu
         function isUserAuthorized(username, pageKey) {
             return PAGES_CONFIG[pageKey].users.some(u => u.user === username);
         }
 
-        // Proses form login
         function handleLogin(event) {
             event.preventDefault();
             const username = document.getElementById('usernameInput').value.trim();
@@ -575,25 +577,21 @@
             } else {
                 errorMsg.textContent = "Username atau password tidak sesuai untuk halaman ini!";
                 errorBox.classList.remove('hidden');
-                // Efek getar ringan pada form
                 const form = document.getElementById('loginForm');
                 form.classList.add('animate-pulse');
                 setTimeout(() => form.classList.remove('animate-pulse'), 300);
             }
         }
 
-        // Membuka halaman modul dan merender grid link 4 kolom
         function openModulePage(pageKey) {
             currentPageKey = pageKey;
             const config = PAGES_CONFIG[pageKey];
             const isAdmin = activeUser === 'admin';
 
-            // Sembunyikan landing page, tampilkan module page
             document.getElementById('landingPage').classList.add('hidden');
             const modulePage = document.getElementById('modulePage');
             modulePage.classList.remove('hidden');
 
-            // Tampilkan tombol kelola link khusus untuk admin
             const btnAdd = document.getElementById('btnAddLink');
             const btnReset = document.getElementById('btnResetLinks');
             if (isAdmin) {
@@ -608,14 +606,12 @@
                 btnReset.classList.remove('flex');
             }
 
-            // Update Header Modul
             document.getElementById('moduleTitle').textContent = config.title;
             document.getElementById('moduleDesc').textContent = config.description;
             const iconContainer = document.getElementById('moduleIconContainer');
             iconContainer.className = `w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ${config.colorClass}`;
             document.getElementById('moduleIcon').className = `fa-solid ${config.icon}`;
 
-            // Render Grid Link (4 Kolom per baris pada desktop)
             const gridContainer = document.getElementById('linksGridContainer');
             gridContainer.innerHTML = '';
 
@@ -655,11 +651,9 @@
                 gridContainer.innerHTML += cardHtml;
             });
 
-            // Scroll ke atas
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Buka modal tambah/edit link (khusus admin)
         function openLinkEditor(index = -1) {
             if (activeUser !== 'admin' || !currentPageKey) return;
             const modal = document.getElementById('linkEditorModal');
@@ -708,7 +702,7 @@
                 PAGES_CONFIG[currentPageKey].links.push(newLink);
             }
 
-            localStorage.setItem('portal_dosa_links_' + currentPageKey, JSON.stringify(PAGES_CONFIG[currentPageKey].links));
+            syncLinksToCloud(currentPageKey);
             closeLinkEditor();
             openModulePage(currentPageKey);
         }
@@ -716,7 +710,7 @@
         function deleteLink(index) {
             if (activeUser !== 'admin' || !currentPageKey) return;
             PAGES_CONFIG[currentPageKey].links.splice(index, 1);
-            localStorage.setItem('portal_dosa_links_' + currentPageKey, JSON.stringify(PAGES_CONFIG[currentPageKey].links));
+            syncLinksToCloud(currentPageKey);
             openModulePage(currentPageKey);
         }
 
@@ -726,14 +720,12 @@
             location.reload();
         }
 
-        // Kembali ke Landing Page
         function showLandingPage() {
             document.getElementById('modulePage').classList.add('hidden');
             document.getElementById('landingPage').classList.remove('hidden');
             updateNavbarStatus();
         }
 
-        // Update tampilan status user di Navbar
         function updateNavbarStatus() {
             const badge = document.getElementById('userStatusBadge');
             const userDisplay = document.getElementById('currentUserDisplay');
@@ -759,7 +751,6 @@
             }
         }
 
-        // Logout user
         function logout() {
             activeUser = null;
             showLandingPage();

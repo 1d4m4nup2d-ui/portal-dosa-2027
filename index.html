@@ -383,396 +383,218 @@
         </div>
     </div>
 
-    <!-- ================= JAVASCRIPT LOGIC ================= -->
+       <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
-        // TEMPEL URL WEB APP GOOGLE APPS SCRIPT (berakhiran /exec) DI BAWAH INI:
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw2fpTZOOJA2kziVQhKN9hjBOqvh-MUQAHDa-ulpEUk2k1otVdHZrPPwGHVEkicOmvOBQ/exec";
-        const CACHE_BUST_GOOGLE_SCRIPT_URL = () => {
-            if (!GOOGLE_SCRIPT_URL) return "";
-            const sep = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
-            return `${GOOGLE_SCRIPT_URL}${sep}_t=${Date.now()}`;
-        };
 
-        // Konfigurasi Hak Akses & Daftar Link untuk Masing-masing Halaman
+        const ADMIN = { user: "admin", pass: "dataidaman" };
+        const DISPA = { user: "dispa", pass: "opdist@up2d" };
+        const TAMU = { user: "tamu", pass: "tamu@up2d" };
+
         const PAGES_CONFIG = {
-            rekap: {
-                title: "Rekap Gangguan",
-                description: "Kumpulan tautan dashboard, spreadsheet, dan arsip laporan gangguan distribusi.",
-                icon: "fa-triangle-exclamation",
-                colorClass: "bg-blue-600",
-                hoverBorder: "hover:border-blue-400",
-                users: [
-                    { user: "tamu", pass: "tamu@up2d" },
-                    { user: "dispa", pass: "opdist@up2d" },
-                    { user: "admin", pass: "dataidaman" }
-                ],
-                links: [
-                    { title: "Rekap Gangguan 2027", desc: "Data utama penyulang", url: "https://docs.google.com", icon: "fa-file-excel", badge: "Sheet" },
-                    { title: "Dashboard SAIDI SAIFI", desc: "Monitoring keandalan", url: "https://lookerstudio.google.com", icon: "fa-chart-line", badge: "BI" },
-                    { title: "Gangguan Temporer", desc: "Log trip auto-reclose", url: "https://docs.google.com", icon: "fa-bolt", badge: "Data" },
-                    { title: "Gangguan Permanen", desc: "Investigasi & recovery", url: "https://docs.google.com", icon: "fa-screwdriver-wrench", badge: "Data" },
-                    { title: "Arsip Laporan Bulanan", desc: "PDF evaluasi bulanan", url: "https://drive.google.com", icon: "fa-folder-open", badge: "Drive" },
-                    { title: "Evaluasi Penyulang Kritis", desc: "Top 10 penyulang", url: "https://docs.google.com", icon: "fa-triangle-exclamation", badge: "Sheet" },
-                    { title: "Form Input Gangguan", desc: "Formulir cepat petugas", url: "https://forms.google.com", icon: "fa-pen-to-square", badge: "Form" },
-                    { title: "Peta Titik Gangguan", desc: "GIS lokasi gangguan", url: "https://maps.google.com", icon: "fa-map-location-dot", badge: "GIS" }
-                ]
-            },
-            logsheet: {
-                title: "e-LogSheet",
-                description: "Sistem pencatatan operasional harian dispatcher dan pemantauan gardu induk.",
-                icon: "fa-clipboard-list",
-                colorClass: "bg-emerald-600",
-                hoverBorder: "hover:border-emerald-400",
-                users: [
-                    { user: "dispa", pass: "opdist@up2d" },
-                    { user: "admin", pass: "dataidaman" }
-                ],
-                links: [
-                    { title: "Logsheet Shift Pagi", desc: "Operasional 07.00-15.00", url: "https://docs.google.com", icon: "fa-sun", badge: "Shift 1" },
-                    { title: "Logsheet Shift Sore", desc: "Operasional 15.00-23.00", url: "https://docs.google.com", icon: "fa-cloud-sun", badge: "Shift 2" },
-                    { title: "Logsheet Shift Malam", desc: "Operasional 23.00-07.00", url: "https://docs.google.com", icon: "fa-moon", badge: "Shift 3" },
-                    { title: "Beban Trafo GI", desc: "Monitoring beban puncak", url: "https://docs.google.com", icon: "fa-gauge-high", badge: "Beban" },
-                    { title: "Rekap Manuver", desc: "Catatan switching jaringan", url: "https://docs.google.com", icon: "fa-right-left", badge: "SOP" },
-                    { title: "Pemeliharaan Terencana", desc: "Jadwal padam terencana", url: "https://docs.google.com", icon: "fa-calendar-check", badge: "Jadwal" },
-                    { title: "Daftar Kontak Unit", desc: "Telpon ULP & Dispatcher", url: "https://docs.google.com", icon: "fa-address-book", badge: "Kontak" },
-                    { title: "Checklist Peralatan", desc: "Status RTU & SCADA", url: "https://forms.google.com", icon: "fa-list-check", badge: "SCADA" }
-                ]
-            },
-            script: {
-                title: "Script & Otomasi",
-                description: "Repositori kode sumber, otomatisasi laporan, dan alat bantu administrator.",
-                icon: "fa-code",
-                colorClass: "bg-violet-600",
-                hoverBorder: "hover:border-violet-400",
-                users: [
-                    { user: "admin", pass: "dataidaman" }
-                ],
-                links: [
-                    { title: "Bot Telegram Gangguan", desc: "Apps Script notifikasi", url: "https://script.google.com", icon: "fa-paper-plane", badge: "GAS" },
-                    { title: "Auto-Rekap Bulanan", desc: "Script agregasi data", url: "https://script.google.com", icon: "fa-gears", badge: "GAS" },
-                    { title: "Macro Excel Format", desc: "VBA pembersih data SCADA", url: "https://drive.google.com", icon: "fa-file-code", badge: "VBA" },
-                    { title: "Python Parser CSV", desc: "Ekstrak log harian", url: "https://github.com", icon: "fa-brands fa-python", badge: "Py" },
-                    { title: "Webhook WA Gateway", desc: "Integrasi pesan otomatis", url: "https://script.google.com", icon: "fa-comment-dots", badge: "API" },
-                    { title: "Backup Database", desc: "Cron job mingguan", url: "https://drive.google.com", icon: "fa-database", badge: "Backup" },
-                    { title: "Template PDF Report", desc: "HTML to PDF Generator", url: "https://script.google.com", icon: "fa-file-pdf", badge: "GAS" },
-                    { title: "Dokumentasi API", desc: "Panduan teknis internal", url: "https://docs.google.com", icon: "fa-book", badge: "Docs" }
-                ]
-            }
+            rekap: { title: "Rekap Gangguan", description: "Kumpulan tautan dashboard, spreadsheet, dan arsip laporan gangguan distribusi.", icon: "fa-triangle-exclamation", colorClass: "bg-blue-600", hoverBorder: "hover:border-blue-400", users: [TAMU, DISPA, ADMIN], links: [] },
+            logsheet: { title: "e-LogSheet", description: "Sistem pencatatan operasional harian dispatcher dan pemantauan gardu induk.", icon: "fa-clipboard-list", colorClass: "bg-emerald-600", hoverBorder: "hover:border-emerald-400", users: [DISPA, ADMIN], links: [] },
+            script: { title: "Script & Otomasi", description: "Repositori kode sumber, otomatisasi laporan, dan alat bantu administrator.", icon: "fa-code", colorClass: "bg-violet-600", hoverBorder: "hover:border-violet-400", users: [ADMIN], links: [] }
         };
 
         let pendingPageKey = null;
         let currentPageKey = null;
         let activeUser = null;
-        let cloudSyncState = { mode: 'local', message: 'Lokal' };
+        let cloudLoaded = false;
+        let syncState = { mode: 'local', message: 'Lokal' };
+
+        const $ = id => document.getElementById(id);
+        const cacheKey = key => 'portal_dosa_links_' + key;
+
+        function saveCache(key) {
+            try { localStorage.setItem(cacheKey(key), JSON.stringify(PAGES_CONFIG[key].links)); } catch (e) {}
+        }
+
+        // Tampilkan data terakhir dulu
+        Object.keys(PAGES_CONFIG).forEach(key => {
+            try { PAGES_CONFIG[key].links = JSON.parse(localStorage.getItem(cacheKey(key))) || []; } catch (e) {}
+        });
+
+        function toggle(id, show) {
+            $(id).classList.toggle('hidden', !show);
+            $(id).classList.toggle('flex', show);
+        }
 
         function setSyncStatus(mode, message) {
-            cloudSyncState = { mode, message };
-            const badge = document.getElementById('syncStatusBadge');
-            const text = document.getElementById('syncStatusText');
-            if (!badge || !text) return;
-
-            badge.classList.remove('hidden');
-            badge.classList.add('flex');
-            badge.className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ';
-
-            if (mode === 'synced') {
-                badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            } else if (mode === 'saving') {
-                badge.className += 'bg-sky-50 text-sky-700 border-sky-200';
-            } else if (mode === 'error') {
-                badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
-            } else {
-                badge.className += 'bg-slate-50 text-slate-600 border-slate-200';
-            }
-            text.textContent = message;
+            syncState = { mode, message };
+            const warna = {
+                synced: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                saving: 'bg-sky-50 text-sky-700 border-sky-200',
+                error: 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            $('syncStatusBadge').className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ' + (warna[mode] || '');
+            $('syncStatusText').textContent = message;
         }
 
         async function loadSavedLinks() {
-            if (!GOOGLE_SCRIPT_URL) {
-                setSyncStatus('local', 'Lokal (URL belum diisi)');
-                return;
-            }
             setSyncStatus('saving', 'Memuat Sheets...');
-            try {
-                const res = await fetch(CACHE_BUST_GOOGLE_SCRIPT_URL(), { cache: 'no-store' });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const json = await res.json();
-                if (json.status === 'ok' && json.data) {
-                    let hasCloudRows = false;
+            for (let coba = 1; coba <= 3; coba++) {
+                try {
+                    const res = await fetch(GOOGLE_SCRIPT_URL + '?_t=' + Date.now(), { cache: 'no-store' });
+                    const json = await res.json();
+                    if (json.status !== 'ok') throw new Error('Respons tidak valid');
                     Object.keys(PAGES_CONFIG).forEach(key => {
-                        const cloudList = Array.isArray(json.data[key]) ? json.data[key] : [];
-                        if (cloudList.length > 0) {
-                            PAGES_CONFIG[key].links = cloudList;
-                            localStorage.setItem('portal_dosa_links_' + key, JSON.stringify(cloudList));
-                            hasCloudRows = true;
-                        } else {
-                            // Jika baris di Sheets dihapus/kosong, bersihkan cache lokal agar tidak nyangkut
-                            localStorage.removeItem('portal_dosa_links_' + key);
-                        }
+                        PAGES_CONFIG[key].links = json.data[key] || [];
+                        saveCache(key);
                     });
-                    setSyncStatus('synced', hasCloudRows ? 'Sheets Aktif' : 'Sheets Kosong (Default)');
-                    if (currentPageKey && !document.getElementById('modulePage').classList.contains('hidden')) {
-                        openModulePage(currentPageKey);
-                    }
-                } else {
-                    setSyncStatus('error', 'Respons Sheets tidak valid');
+                    cloudLoaded = true;
+                    setSyncStatus('synced', 'Sheets Aktif');
+                    if (currentPageKey && !$('modulePage').classList.contains('hidden')) openModulePage(currentPageKey);
+                    return;
+                } catch (err) {
+                    console.warn('Percobaan ' + coba + ' gagal:', err);
+                    if (coba < 3) await new Promise(r => setTimeout(r, coba * 2000));
                 }
-            } catch (err) {
-                console.warn('Gagal sinkronisasi dari Google Sheets, memakai data lokal:', err);
-                const msg = err && err.message ? err.message : 'Gagal baca Sheets';
-                setSyncStatus('error', msg.slice(0, 36));
             }
+            setSyncStatus('error', 'Gagal baca Sheets, refresh');
         }
-        loadSavedLinks();
 
-        async function syncLinksToCloud(pageKey) {
-            localStorage.setItem('portal_dosa_links_' + pageKey, JSON.stringify(PAGES_CONFIG[pageKey].links));
-            if (!GOOGLE_SCRIPT_URL) {
-                setSyncStatus('local', 'Tersimpan lokal saja');
-                return;
-            }
-
+        async function syncLinksToCloud(key) {
+            saveCache(key);
             setSyncStatus('saving', 'Menyimpan ke Sheets...');
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        pageKey: pageKey,
-                        links: PAGES_CONFIG[pageKey].links
-                    })
+                    body: JSON.stringify({ pageKey: key, links: PAGES_CONFIG[key].links })
                 });
                 setSyncStatus('synced', 'Terkirim ke Sheets');
             } catch (err) {
-                console.error('Gagal menyimpan ke Google Sheets:', err);
                 setSyncStatus('error', 'Gagal kirim ke Sheets');
             }
         }
-        loadSavedLinks();
 
-        async function syncLinksToCloud(pageKey) {
-            localStorage.setItem('portal_dosa_links_' + pageKey, JSON.stringify(PAGES_CONFIG[pageKey].links));
-            if (!GOOGLE_SCRIPT_URL) return;
-
-            try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        pageKey: pageKey,
-                        links: PAGES_CONFIG[pageKey].links
-                    })
-                });
-            } catch (err) {
-                console.error('Gagal menyimpan ke Google Sheets:', err);
-            }
+        function bolehUbah() {
+            if (activeUser !== 'admin' || !currentPageKey) return false;
+            if (!cloudLoaded) alert('Data Sheets belum termuat. Tunggu atau refresh dulu.');
+            return cloudLoaded;
         }
 
-        function requestAccess(pageKey) {
-            pendingPageKey = pageKey;
-            const config = PAGES_CONFIG[pageKey];
+        function requestAccess(key) {
+            pendingPageKey = key;
+            const config = PAGES_CONFIG[key];
+            if (activeUser && config.users.some(u => u.user === activeUser)) return openModulePage(key);
 
-            if (activeUser && isUserAuthorized(activeUser, pageKey)) {
-                openModulePage(pageKey);
-                return;
-            }
-
-            document.getElementById('modalTargetName').textContent = "Akses Halaman: " + config.title;
-            document.getElementById('loginError').classList.add('hidden');
-            document.getElementById('usernameInput').value = '';
-            document.getElementById('passwordInput').value = '';
-            
-            const modalHeader = document.getElementById('modalHeader');
-            modalHeader.className = `p-5 text-white flex items-center justify-between ${config.colorClass}`;
-
-            const loginModal = document.getElementById('loginModal');
-            loginModal.classList.remove('hidden');
-            loginModal.classList.add('flex');
-            
-            setTimeout(() => {
-                document.getElementById('usernameInput').focus();
-            }, 100);
+            $('modalTargetName').textContent = 'Akses Halaman: ' + config.title;
+            $('loginError').classList.add('hidden');
+            $('usernameInput').value = '';
+            $('passwordInput').value = '';
+            $('modalHeader').className = 'p-5 text-white flex items-center justify-between ' + config.colorClass;
+            toggle('loginModal', true);
+            setTimeout(() => $('usernameInput').focus(), 100);
         }
 
         function closeLoginModal() {
-            const loginModal = document.getElementById('loginModal');
-            loginModal.classList.add('hidden');
-            loginModal.classList.remove('flex');
+            toggle('loginModal', false);
             pendingPageKey = null;
         }
 
         function togglePasswordVisibility() {
-            const pwdInput = document.getElementById('passwordInput');
-            const eyeIcon = document.getElementById('eyeIcon');
-            if (pwdInput.type === 'password') {
-                pwdInput.type = 'text';
-                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                pwdInput.type = 'password';
-                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
-
-        function isUserAuthorized(username, pageKey) {
-            return PAGES_CONFIG[pageKey].users.some(u => u.user === username);
+            const show = $('passwordInput').type === 'password';
+            $('passwordInput').type = show ? 'text' : 'password';
+            $('eyeIcon').className = 'fa-solid text-xs ' + (show ? 'fa-eye-slash' : 'fa-eye');
         }
 
         function handleLogin(event) {
             event.preventDefault();
-            const username = document.getElementById('usernameInput').value.trim();
-            const password = document.getElementById('passwordInput').value;
-            const errorBox = document.getElementById('loginError');
-            const errorMsg = document.getElementById('loginErrorMsg');
-
             if (!pendingPageKey) return;
-
-            const allowedUsers = PAGES_CONFIG[pendingPageKey].users;
-            const matchedUser = allowedUsers.find(u => u.user === username && u.pass === password);
-
-            if (matchedUser) {
-                activeUser = matchedUser.user;
-                updateNavbarStatus();
-                const targetPage = pendingPageKey;
-                closeLoginModal();
-                openModulePage(targetPage);
-            } else {
-                errorMsg.textContent = "Username atau password tidak sesuai untuk halaman ini!";
-                errorBox.classList.remove('hidden');
-                const form = document.getElementById('loginForm');
-                form.classList.add('animate-pulse');
-                setTimeout(() => form.classList.remove('animate-pulse'), 300);
+            const username = $('usernameInput').value.trim();
+            const password = $('passwordInput').value;
+            const match = PAGES_CONFIG[pendingPageKey].users.find(u => u.user === username && u.pass === password);
+            if (!match) {
+                $('loginErrorMsg').textContent = 'Username atau password tidak sesuai untuk halaman ini!';
+                $('loginError').classList.remove('hidden');
+                return;
             }
+            activeUser = match.user;
+            const target = pendingPageKey;
+            closeLoginModal();
+            openModulePage(target);
         }
 
-        function openModulePage(pageKey) {
-            currentPageKey = pageKey;
-            const config = PAGES_CONFIG[pageKey];
+        function openModulePage(key) {
+            currentPageKey = key;
+            const config = PAGES_CONFIG[key];
             const isAdmin = activeUser === 'admin';
-            loadSavedLinks();
-            document.getElementById('landingPage').classList.add('hidden');
-            const modulePage = document.getElementById('modulePage');
-            modulePage.classList.remove('hidden');
+            $('landingPage').classList.add('hidden');
+            $('modulePage').classList.remove('hidden');
+            toggle('btnAddLink', isAdmin);
+            toggle('btnResetLinks', isAdmin);
+            $('moduleTitle').textContent = config.title;
+            $('moduleDesc').textContent = config.description;
+            $('moduleIconContainer').className = 'w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ' + config.colorClass;
+            $('moduleIcon').className = 'fa-solid ' + config.icon;
+            setSyncStatus(syncState.mode, syncState.message);
+            updateNavbarStatus();
 
-            const btnAdd = document.getElementById('btnAddLink');
-            const btnReset = document.getElementById('btnResetLinks');
-            if (isAdmin) {
-                btnAdd.classList.remove('hidden');
-                btnAdd.classList.add('flex');
-                btnReset.classList.remove('hidden');
-                btnReset.classList.add('flex');
-            } else {
-                btnAdd.classList.add('hidden');
-                btnAdd.classList.remove('flex');
-                btnReset.classList.add('hidden');
-                btnReset.classList.remove('flex');
-            }
-
-            document.getElementById('moduleTitle').textContent = config.title;
-            document.getElementById('moduleDesc').textContent = config.description;
-            setSyncStatus(cloudSyncState.mode, cloudSyncState.message);
-            const iconContainer = document.getElementById('moduleIconContainer');
-            iconContainer.className = `w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ${config.colorClass}`;
-            document.getElementById('moduleIcon').className = `fa-solid ${config.icon}`;
-
-            const gridContainer = document.getElementById('linksGridContainer');
-            gridContainer.innerHTML = '';
-
-            config.links.forEach((link, idx) => {
-                const iconClass = link.icon.includes('fa-brands') ? link.icon : `fa-solid ${link.icon}`;
-                const adminControls = isAdmin ? `
-                    <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-                        <button type="button" onclick="openLinkEditor(${idx})" class="w-6 h-6 rounded bg-amber-100 hover:bg-amber-200 text-amber-700 flex items-center justify-center text-[10px] shadow-sm" title="Edit link">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" onclick="deleteLink(${idx})" class="w-6 h-6 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 flex items-center justify-center text-[10px] shadow-sm" title="Hapus link">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                ` : '';
-
-                const cardHtml = `
-                    <div class="group relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm hover:shadow-md ${config.hoverBorder} transition-all duration-200">
-                        ${adminControls}
+            $('linksGridContainer').innerHTML = config.links.map((link, idx) => {
+                const iconClass = link.icon.includes('fa-brands') ? link.icon : 'fa-solid ' + link.icon;
+                const admin = isAdmin ? `
+                    <div class="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 z-10">
+                        <button type="button" onclick="openLinkEditor(${idx})" class="w-6 h-6 rounded bg-amber-100 text-amber-700 text-[10px]"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" onclick="deleteLink(${idx})" class="w-6 h-6 rounded bg-rose-100 text-rose-700 text-[10px]"><i class="fa-solid fa-trash"></i></button>
+                    </div>` : '';
+                return `
+                    <div class="group relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm hover:shadow-md ${config.hoverBorder} transition">
+                        ${admin}
                         <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center text-xs transition-colors shrink-0 mt-0.5">
-                                <i class="${iconClass}"></i>
-                            </div>
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center text-xs shrink-0"><i class="${iconClass}"></i></div>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-center justify-between gap-1 mb-0.5">
-                                    <h4 class="text-xs font-bold text-slate-800 group-hover:text-blue-700 truncate">${link.title}</h4>
-                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-300 group-hover:text-slate-500 shrink-0 ${isAdmin ? 'group-hover:opacity-0' : ''}"></i>
-                                </div>
+                                <h4 class="text-xs font-bold text-slate-800 truncate">${link.title}</h4>
                                 <p class="text-[10px] text-slate-500 truncate mb-1.5">${link.desc}</p>
-                                <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                                    ${link.badge}
-                                </span>
+                                <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${link.badge}</span>
                             </div>
                         </a>
-                    </div>
-                `;
-                gridContainer.innerHTML += cardHtml;
-            });
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+                    </div>`;
+            }).join('');
         }
 
         function openLinkEditor(index = -1) {
-            if (activeUser !== 'admin' || !currentPageKey) return;
-            const modal = document.getElementById('linkEditorModal');
-            document.getElementById('editLinkIndex').value = index;
-
+            if (!bolehUbah()) return;
+            $('linkEditorForm').reset();
+            $('editLinkIndex').value = index;
+            $('linkEditorTitle').textContent = index >= 0 ? 'Edit Link' : 'Tambah Link Baru';
             if (index >= 0) {
                 const item = PAGES_CONFIG[currentPageKey].links[index];
-                document.getElementById('linkEditorTitle').textContent = 'Edit Link';
-                document.getElementById('linkTitleInput').value = item.title;
-                document.getElementById('linkDescInput').value = item.desc;
-                document.getElementById('linkUrlInput').value = item.url;
-                document.getElementById('linkBadgeInput').value = item.badge;
-                document.getElementById('linkIconInput').value = item.icon;
-            } else {
-                document.getElementById('linkEditorTitle').textContent = 'Tambah Link Baru';
-                document.getElementById('linkEditorForm').reset();
-                document.getElementById('linkIconInput').value = 'fa-link';
+                $('linkTitleInput').value = item.title;
+                $('linkDescInput').value = item.desc;
+                $('linkUrlInput').value = item.url;
+                $('linkBadgeInput').value = item.badge;
+                $('linkIconInput').value = item.icon;
             }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            toggle('linkEditorModal', true);
         }
 
         function closeLinkEditor() {
-            const modal = document.getElementById('linkEditorModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            toggle('linkEditorModal', false);
         }
 
         function saveLink(event) {
             event.preventDefault();
-            if (activeUser !== 'admin' || !currentPageKey) return;
-
-            const idx = parseInt(document.getElementById('editLinkIndex').value, 10);
-            const newLink = {
-                title: document.getElementById('linkTitleInput').value.trim(),
-                desc: document.getElementById('linkDescInput').value.trim(),
-                url: document.getElementById('linkUrlInput').value.trim(),
-                badge: document.getElementById('linkBadgeInput').value.trim(),
-                icon: document.getElementById('linkIconInput').value
+            if (!bolehUbah()) return;
+            const idx = Number($('editLinkIndex').value);
+            const item = {
+                title: $('linkTitleInput').value.trim(),
+                desc: $('linkDescInput').value.trim(),
+                url: $('linkUrlInput').value.trim(),
+                badge: $('linkBadgeInput').value.trim(),
+                icon: $('linkIconInput').value || 'fa-link'
             };
-
-            if (idx >= 0) {
-                PAGES_CONFIG[currentPageKey].links[idx] = newLink;
-            } else {
-                PAGES_CONFIG[currentPageKey].links.push(newLink);
-            }
-
+            const links = PAGES_CONFIG[currentPageKey].links;
+            if (idx >= 0) links[idx] = item; else links.push(item);
             syncLinksToCloud(currentPageKey);
             closeLinkEditor();
             openModulePage(currentPageKey);
         }
 
         function deleteLink(index) {
-            if (activeUser !== 'admin' || !currentPageKey) return;
+            if (!bolehUbah() || !confirm('Hapus link ini?')) return;
             PAGES_CONFIG[currentPageKey].links.splice(index, 1);
             syncLinksToCloud(currentPageKey);
             openModulePage(currentPageKey);
@@ -780,46 +602,29 @@
 
         function resetCurrentPageLinks() {
             if (activeUser !== 'admin' || !currentPageKey) return;
-            localStorage.removeItem('portal_dosa_links_' + currentPageKey);
+            try { localStorage.removeItem(cacheKey(currentPageKey)); } catch (e) {}
             location.reload();
         }
 
         function showLandingPage() {
-            document.getElementById('modulePage').classList.add('hidden');
-            document.getElementById('landingPage').classList.remove('hidden');
+            $('modulePage').classList.add('hidden');
+            $('landingPage').classList.remove('hidden');
             updateNavbarStatus();
         }
 
         function updateNavbarStatus() {
-            const badge = document.getElementById('userStatusBadge');
-            const userDisplay = document.getElementById('currentUserDisplay');
-            const btnBack = document.getElementById('btnBackHome');
-            const btnLogout = document.getElementById('btnLogout');
-            const isModuleVisible = !document.getElementById('modulePage').classList.contains('hidden');
-
-            if (activeUser) {
-                badge.classList.remove('hidden');
-                badge.classList.add('flex');
-                userDisplay.textContent = activeUser;
-                btnLogout.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-                badge.classList.remove('flex');
-                btnLogout.classList.add('hidden');
-            }
-
-            if (isModuleVisible) {
-                btnBack.classList.remove('hidden');
-            } else {
-                btnBack.classList.add('hidden');
-            }
+            toggle('userStatusBadge', !!activeUser);
+            $('currentUserDisplay').textContent = activeUser || '';
+            $('btnLogout').classList.toggle('hidden', !activeUser);
+            $('btnBackHome').classList.toggle('hidden', $('modulePage').classList.contains('hidden'));
         }
 
         function logout() {
             activeUser = null;
             showLandingPage();
-            updateNavbarStatus();
         }
+
+        loadSavedLinks();
     </script>
 </body>
 </html>

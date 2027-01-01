@@ -383,37 +383,26 @@
         </div>
     </div>
 
-       <!-- ================= JAVASCRIPT LOGIC ================= -->
+      <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw2fpTZOOJA2kziVQhKN9hjBOqvh-MUQAHDa-ulpEUk2k1otVdHZrPPwGHVEkicOmvOBQ/exec";
 
-        const ADMIN = { user: "admin", pass: "dataidaman" };
-        const DISPA = { user: "dispa", pass: "opdist@up2d" };
-        const TAMU = { user: "tamu", pass: "tamu@up2d" };
-
         const PAGES_CONFIG = {
-            rekap: { title: "Rekap Gangguan", description: "Kumpulan tautan dashboard, spreadsheet, dan arsip laporan gangguan distribusi.", icon: "fa-triangle-exclamation", colorClass: "bg-blue-600", hoverBorder: "hover:border-blue-400", users: [TAMU, DISPA, ADMIN], links: [] },
-            logsheet: { title: "e-LogSheet", description: "Sistem pencatatan operasional harian dispatcher dan pemantauan gardu induk.", icon: "fa-clipboard-list", colorClass: "bg-emerald-600", hoverBorder: "hover:border-emerald-400", users: [DISPA, ADMIN], links: [] },
-            script: { title: "Script & Otomasi", description: "Repositori kode sumber, otomatisasi laporan, dan alat bantu administrator.", icon: "fa-code", colorClass: "bg-violet-600", hoverBorder: "hover:border-violet-400", users: [ADMIN], links: [] }
+            rekap: { title: "Rekap Gangguan", description: "Kumpulan tautan dashboard, spreadsheet, dan arsip laporan gangguan distribusi.", icon: "fa-triangle-exclamation", colorClass: "bg-blue-600", hoverBorder: "hover:border-blue-400" },
+            logsheet: { title: "e-LogSheet", description: "Sistem pencatatan operasional harian dispatcher dan pemantauan gardu induk.", icon: "fa-clipboard-list", colorClass: "bg-emerald-600", hoverBorder: "hover:border-emerald-400" },
+            script: { title: "Script & Otomasi", description: "Repositori kode sumber, otomatisasi laporan, dan alat bantu administrator.", icon: "fa-code", colorClass: "bg-violet-600", hoverBorder: "hover:border-violet-400" }
         };
 
         let pendingPageKey = null;
         let currentPageKey = null;
-        let activeUser = null;
-        let cloudLoaded = false;
-        let syncState = { mode: 'local', message: 'Lokal' };
+        let session = null;   // hanya di memori, hilang saat tab ditutup / refresh
+        let links = {};
 
         const $ = id => document.getElementById(id);
-        const cacheKey = key => 'portal_dosa_links_' + key;
+        const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-        function saveCache(key) {
-            try { localStorage.setItem(cacheKey(key), JSON.stringify(PAGES_CONFIG[key].links)); } catch (e) {}
-        }
-
-        // Tampilkan data terakhir dulu
-        Object.keys(PAGES_CONFIG).forEach(key => {
-            try { PAGES_CONFIG[key].links = JSON.parse(localStorage.getItem(cacheKey(key))) || []; } catch (e) {}
-        });
+        // Bersihkan simpanan versi lama
+        ['rekap', 'logsheet', 'script'].forEach(k => localStorage.removeItem('portal_dosa_links_' + k));
 
         function toggle(id, show) {
             $(id).classList.toggle('hidden', !show);
@@ -421,71 +410,52 @@
         }
 
         function setSyncStatus(mode, message) {
-            syncState = { mode, message };
             const warna = {
                 synced: 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 saving: 'bg-sky-50 text-sky-700 border-sky-200',
                 error: 'bg-rose-50 text-rose-700 border-rose-200'
             };
-            $('syncStatusBadge').className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ' + (warna[mode] || '');
+            $('syncStatusBadge').className = 'text-[11px] font-medium px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5 ' + warna[mode];
             $('syncStatusText').textContent = message;
         }
 
-        async function loadSavedLinks() {
+        async function api(body) {
+            const res = await fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body)
+            });
+            const json = await res.json();
+            if (json.status !== 'ok') throw new Error(json.message || 'Gagal');
+            return json.data;
+        }
+
+        async function refreshLinks() {
+            const s = session;
             setSyncStatus('saving', 'Memuat Sheets...');
-            for (let coba = 1; coba <= 3; coba++) {
-                try {
-                    const res = await fetch(GOOGLE_SCRIPT_URL + '?_t=' + Date.now(), { cache: 'no-store' });
-                    const json = await res.json();
-                    if (json.status !== 'ok') throw new Error('Respons tidak valid');
-                    Object.keys(PAGES_CONFIG).forEach(key => {
-                        PAGES_CONFIG[key].links = json.data[key] || [];
-                        saveCache(key);
-                    });
-                    cloudLoaded = true;
-                    setSyncStatus('synced', 'Sheets Aktif');
-                    if (currentPageKey && !$('modulePage').classList.contains('hidden')) openModulePage(currentPageKey);
-                    return;
-                } catch (err) {
-                    console.warn('Percobaan ' + coba + ' gagal:', err);
-                    if (coba < 3) await new Promise(r => setTimeout(r, coba * 2000));
-                }
-            }
-            setSyncStatus('error', 'Gagal baca Sheets, refresh');
-        }
-
-        async function syncLinksToCloud(key) {
-            saveCache(key);
-            setSyncStatus('saving', 'Menyimpan ke Sheets...');
             try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ pageKey: key, links: PAGES_CONFIG[key].links })
-                });
-                setSyncStatus('synced', 'Terkirim ke Sheets');
+                const data = await api({ action: 'login', user: s.user, pass: s.pass });
+                if (session !== s) return;
+                links = data;
+                renderLinks();
+                setSyncStatus('synced', 'Sheets Aktif');
             } catch (err) {
-                setSyncStatus('error', 'Gagal kirim ke Sheets');
+                setSyncStatus('error', err.message.slice(0, 40));
             }
-        }
-
-        function bolehUbah() {
-            if (activeUser !== 'admin' || !currentPageKey) return false;
-            if (!cloudLoaded) alert('Data Sheets belum termuat. Tunggu atau refresh dulu.');
-            return cloudLoaded;
         }
 
         function requestAccess(key) {
+            if (session && links[key]) {
+                openModulePage(key);
+                refreshLinks();
+                return;
+            }
             pendingPageKey = key;
-            const config = PAGES_CONFIG[key];
-            if (activeUser && config.users.some(u => u.user === activeUser)) return openModulePage(key);
-
-            $('modalTargetName').textContent = 'Akses Halaman: ' + config.title;
+            $('modalTargetName').textContent = 'Akses Halaman: ' + PAGES_CONFIG[key].title;
             $('loginError').classList.add('hidden');
             $('usernameInput').value = '';
             $('passwordInput').value = '';
-            $('modalHeader').className = 'p-5 text-white flex items-center justify-between ' + config.colorClass;
+            $('modalHeader').className = 'p-5 text-white flex items-center justify-between ' + PAGES_CONFIG[key].colorClass;
             toggle('loginModal', true);
             setTimeout(() => $('usernameInput').focus(), 100);
         }
@@ -501,27 +471,35 @@
             $('eyeIcon').className = 'fa-solid text-xs ' + (show ? 'fa-eye-slash' : 'fa-eye');
         }
 
-        function handleLogin(event) {
+        async function handleLogin(event) {
             event.preventDefault();
-            if (!pendingPageKey) return;
-            const username = $('usernameInput').value.trim();
-            const password = $('passwordInput').value;
-            const match = PAGES_CONFIG[pendingPageKey].users.find(u => u.user === username && u.pass === password);
-            if (!match) {
-                $('loginErrorMsg').textContent = 'Username atau password tidak sesuai untuk halaman ini!';
+            const key = pendingPageKey;
+            if (!key) return;
+            const user = $('usernameInput').value.trim();
+            const pass = $('passwordInput').value;
+            $('btnSubmitLogin').disabled = true;
+            $('loginError').classList.add('hidden');
+            try {
+                const data = await api({ action: 'login', user, pass });
+                if (pendingPageKey !== key) return;
+                if (!data[key]) throw new Error('User ini tidak punya akses ke halaman ini');
+                session = { user, pass };
+                links = data;
+                closeLoginModal();
+                openModulePage(key);
+                setSyncStatus('synced', 'Sheets Aktif');
+            } catch (err) {
+                $('loginErrorMsg').textContent = err.message;
                 $('loginError').classList.remove('hidden');
-                return;
+            } finally {
+                $('btnSubmitLogin').disabled = false;
             }
-            activeUser = match.user;
-            const target = pendingPageKey;
-            closeLoginModal();
-            openModulePage(target);
         }
 
         function openModulePage(key) {
             currentPageKey = key;
             const config = PAGES_CONFIG[key];
-            const isAdmin = activeUser === 'admin';
+            const isAdmin = session.user === 'admin';
             $('landingPage').classList.add('hidden');
             $('modulePage').classList.remove('hidden');
             toggle('btnAddLink', isAdmin);
@@ -530,11 +508,16 @@
             $('moduleDesc').textContent = config.description;
             $('moduleIconContainer').className = 'w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-sm shrink-0 ' + config.colorClass;
             $('moduleIcon').className = 'fa-solid ' + config.icon;
-            setSyncStatus(syncState.mode, syncState.message);
+            renderLinks();
             updateNavbarStatus();
+        }
 
-            $('linksGridContainer').innerHTML = config.links.map((link, idx) => {
-                const iconClass = link.icon.includes('fa-brands') ? link.icon : 'fa-solid ' + link.icon;
+        function renderLinks() {
+            if (!session || !currentPageKey) return;
+            const config = PAGES_CONFIG[currentPageKey];
+            const isAdmin = session.user === 'admin';
+            $('linksGridContainer').innerHTML = (links[currentPageKey] || []).map((link, idx) => {
+                const url = /^https?:\/\//i.test(link.url) ? link.url : '#';
                 const admin = isAdmin ? `
                     <div class="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 z-10">
                         <button type="button" onclick="openLinkEditor(${idx})" class="w-6 h-6 rounded bg-amber-100 text-amber-700 text-[10px]"><i class="fa-solid fa-pen"></i></button>
@@ -543,12 +526,12 @@
                 return `
                     <div class="group relative bg-white rounded-xl border border-slate-200 p-3 shadow-sm hover:shadow-md ${config.hoverBorder} transition">
                         ${admin}
-                        <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center text-xs shrink-0"><i class="${iconClass}"></i></div>
+                        <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-slate-900 text-slate-600 group-hover:text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid ${esc(link.icon)}"></i></div>
                             <div class="min-w-0 flex-1">
-                                <h4 class="text-xs font-bold text-slate-800 truncate">${link.title}</h4>
-                                <p class="text-[10px] text-slate-500 truncate mb-1.5">${link.desc}</p>
-                                <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${link.badge}</span>
+                                <h4 class="text-xs font-bold text-slate-800 truncate">${esc(link.title)}</h4>
+                                <p class="text-[10px] text-slate-500 truncate mb-1.5">${esc(link.desc)}</p>
+                                <span class="inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">${esc(link.badge)}</span>
                             </div>
                         </a>
                     </div>`;
@@ -556,12 +539,12 @@
         }
 
         function openLinkEditor(index = -1) {
-            if (!bolehUbah()) return;
+            if (!session || session.user !== 'admin') return;
             $('linkEditorForm').reset();
             $('editLinkIndex').value = index;
             $('linkEditorTitle').textContent = index >= 0 ? 'Edit Link' : 'Tambah Link Baru';
             if (index >= 0) {
-                const item = PAGES_CONFIG[currentPageKey].links[index];
+                const item = links[currentPageKey][index];
                 $('linkTitleInput').value = item.title;
                 $('linkDescInput').value = item.desc;
                 $('linkUrlInput').value = item.url;
@@ -575,9 +558,21 @@
             toggle('linkEditorModal', false);
         }
 
+        async function saveList(key, list) {
+            setSyncStatus('saving', 'Menyimpan ke Sheets...');
+            try {
+                links = await api({ action: 'save', user: session.user, pass: session.pass, pageKey: key, links: list });
+                renderLinks();
+                setSyncStatus('synced', 'Tersimpan di Sheets');
+            } catch (err) {
+                setSyncStatus('error', 'Gagal simpan');
+                alert('Gagal simpan: ' + err.message);
+            }
+        }
+
         function saveLink(event) {
             event.preventDefault();
-            if (!bolehUbah()) return;
+            if (!session || session.user !== 'admin') return;
             const idx = Number($('editLinkIndex').value);
             const item = {
                 title: $('linkTitleInput').value.trim(),
@@ -586,24 +581,20 @@
                 badge: $('linkBadgeInput').value.trim(),
                 icon: $('linkIconInput').value || 'fa-link'
             };
-            const links = PAGES_CONFIG[currentPageKey].links;
-            if (idx >= 0) links[idx] = item; else links.push(item);
-            syncLinksToCloud(currentPageKey);
+            const list = [...links[currentPageKey]];
+            if (idx >= 0) list[idx] = item; else list.push(item);
             closeLinkEditor();
-            openModulePage(currentPageKey);
+            saveList(currentPageKey, list);
         }
 
         function deleteLink(index) {
-            if (!bolehUbah() || !confirm('Hapus link ini?')) return;
-            PAGES_CONFIG[currentPageKey].links.splice(index, 1);
-            syncLinksToCloud(currentPageKey);
-            openModulePage(currentPageKey);
+            if (!session || session.user !== 'admin' || !confirm('Hapus link ini?')) return;
+            saveList(currentPageKey, links[currentPageKey].filter((_, i) => i !== index));
         }
 
+        // Tombol Reset sekarang memuat ulang dari Sheets
         function resetCurrentPageLinks() {
-            if (activeUser !== 'admin' || !currentPageKey) return;
-            try { localStorage.removeItem(cacheKey(currentPageKey)); } catch (e) {}
-            location.reload();
+            if (session) refreshLinks();
         }
 
         function showLandingPage() {
@@ -613,18 +604,18 @@
         }
 
         function updateNavbarStatus() {
-            toggle('userStatusBadge', !!activeUser);
-            $('currentUserDisplay').textContent = activeUser || '';
-            $('btnLogout').classList.toggle('hidden', !activeUser);
+            toggle('userStatusBadge', !!session);
+            $('currentUserDisplay').textContent = session ? session.user : '';
+            $('btnLogout').classList.toggle('hidden', !session);
             $('btnBackHome').classList.toggle('hidden', $('modulePage').classList.contains('hidden'));
         }
 
         function logout() {
-            activeUser = null;
+            session = null;
+            links = {};
+            $('linksGridContainer').innerHTML = '';
             showLandingPage();
         }
-
-        loadSavedLinks();
     </script>
 </body>
 </html>
